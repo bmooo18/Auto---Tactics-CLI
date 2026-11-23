@@ -2227,3 +2227,209 @@ level1.Add(new Slime(5));
 * Conservar a las derrotadas: no se quitan; se pregunta IsAlive. 
 * Datos de un diseñador: se traducen sin cambiarlos.
 
+## Herencia <<es un>>
+Un Hongo es un power-up. La clase derivada recibe todo lo de su base y agrega lo suyo.
+
+Analogía: un árbol genealógico de objetos. El hijo trae los rasgos de la familia y agrega los suyos.
+
+```
+// PowerUp.cs y Mushroom.cs
+public class PowerUp
+{
+    public string Name { get; }
+    public int Duration { get; }
+ 
+    public PowerUp(string name, int duration)
+    {
+        Name = name;
+        Duration = duration;
+    }
+ 
+    public string Describe()
+    {
+        return $"{Name} ({Duration} s)";
+    }
+}
+ 
+public class Mushroom : PowerUp
+{
+    // El Hongo agrega lo suyo: un punto de vida extra.
+    public int BonusHealth { get; }
+ 
+    public Mushroom() : base("Hongo", 10)
+    {
+        BonusHealth = 1;
+    }
+}
+```
+```
+// Program.cs
+Mushroom mushroom = new Mushroom();
+Console.WriteLine(mushroom.Describe());    // Hongo (10 s): la heredó de PowerUp
+Console.WriteLine(mushroom.BonusHealth);   // 1: la agregó Mushroom
+
+PowerUp powerUp = mushroom;                // un Hongo es un PowerUp
+Console.WriteLine(powerUp.Name);           // Hongo
+```
+
+## Constructo base y protected
+Una clase derivada no hereda los constructores: llama a uno de la base con : base(...).
+
+* Los constructores se ejecutan en cadena, de la base hacia abajo. 
+* protected: visible para la clase y sus derivadas. 
+* Un constructor protected solo puede usarse desde una clase hija.
+
+Analogía: armar un kit. Primero la caja común y luego la clase hija agrega sus piezas.
+
+```
+// PowerUp.cs y Star.cs
+public class PowerUp
+{
+    public string Name { get; }
+    public int Duration { get; }
+ 
+    // protected: solo las clases derivadas pueden llamar a este constructor.
+    protected PowerUp(string name, int duration)
+    {
+        Name = name;
+        Duration = duration;
+    }
+}
+ 
+public class Star : PowerUp
+{
+    // La clase derivada no hereda el constructor: debe llamar a uno de la base.
+    public Star() : base("Estrella", 8)
+    {
+    }
+}
+```
+
+## Clase abstracta 
+Una abstract class es una base incompleta a propósito: no se pueden crear objetos de ella con new.
+
+Analogía: un plano de arquitecto. Describe lo común de una casa, pero nadie vive en el plano.
+```
+// Vehicle.cs y Car.cs
+// Vehículo de una carrera. Es abstracta: no existe un «vehículo» genérico.
+public abstract class Vehicle
+{
+    public string Name { get; }
+    public int TopSpeed { get; }
+ 
+    protected Vehicle(string name, int topSpeed)
+    {
+        Name = name;
+        TopSpeed = topSpeed;
+    }
+}
+ 
+public class Car : Vehicle
+{
+    public Car() : base("Auto", 120)
+    {
+    }
+}
+```
+
+## Metodo abstracto  y override
+Un método abstracto declara qué debe saber hacer toda clase derivada, sin decir cómo.
+
+* No tiene cuerpo: termina en ;. 
+* Cada clase concreta lo implementa con override. 
+* Desde una variable de la base, se ejecuta la versión de la clase real del objeto.
+```
+// Vehicle.cs, Car.cs y Boat.cs
+public abstract class Vehicle
+{
+    public string Name { get; }
+    public int TopSpeed { get; }
+ 
+    protected Vehicle(string name, int topSpeed)
+    {
+        Name = name;
+        TopSpeed = topSpeed;
+    }
+ 
+    // Cada vehículo responde a su manera. Sin cuerpo: termina en punto y coma.
+    public abstract bool CanCross(bool isWater);
+}
+ 
+public class Car : Vehicle
+{
+    public Car() : base("Auto", 120)
+    {
+    }
+ 
+    public override bool CanCross(bool isWater)
+    {
+        return !isWater;
+    }
+}
+ 
+public class Boat : Vehicle
+{
+    public Boat() : base("Lancha", 60)
+    {
+    }
+ 
+    public override bool CanCross(bool isWater)
+    {
+        return isWater;
+    }
+}
+```
+```
+// Program.cs
+List<Vehicle> garage = new List<Vehicle>();
+garage.Add(new Car());
+garage.Add(new Boat());
+ 
+foreach (Vehicle vehicle in garage)
+{
+    Console.WriteLine($"{vehicle.Name}: {vehicle.CanCross(true)}");
+}
+// Auto: False
+// Lancha: True
+```
+
+## Jerarquia de dos niveles
+Una regla compartida se escribe una sola vez en una clase intermedia y las concretas la heredan.
+
+Analogía: un reglamento de ligas. La regla de «terreno» vive en la liga terrestre y cada equipo solo declara su nombre y su velocidad.
+```
+// LandVehicle.cs, Car.cs y Motorbike.cs (Vehicle y Boat quedan como antes)
+public abstract class LandVehicle : Vehicle
+{
+    protected LandVehicle(string name, int topSpeed) : base(name, topSpeed)
+    {
+    }
+ 
+    // La regla se escribe una sola vez para todos los vehículos terrestres.
+    public override bool CanCross(bool isWater)
+    {
+        return !isWater;
+    }
+}
+ 
+public class Car : LandVehicle
+{
+    public Car() : base("Auto", 120)
+    {
+    }
+}
+ 
+public class Motorbike : LandVehicle
+{
+    public Motorbike() : base("Moto", 150)
+    {
+    }
+}
+```
+
+## Resumen pt 5
+* Herencia: relación «es un» en la que la derivada recibe y agrega. 
+* Constructor base: se llama con : base(...) y los constructores corren de la base hacia abajo. 
+* Clase abstracta: base incompleta a propósito que no se crea con new. 
+* Método abstracto: declara el qué y cada clase concreta responde el cómo con override. 
+* Dos niveles: la regla compartida se escribe una vez en la clase intermedia.

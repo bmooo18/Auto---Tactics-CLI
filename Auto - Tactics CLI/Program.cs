@@ -135,7 +135,9 @@ for (int i = 0; i < 4; i++)
 }
 
 */
-
+//______________________________________________________
+/* Cuarta parte pt2
+ 
 ConsoleView view = new ConsoleView();
 List<Army> waves = new WaveData().CreateWaves();
 
@@ -145,6 +147,28 @@ player.Army.TryAdd(new Unit("Arquero", 6, 2, 1));
 
 // waves[0] es la oleada 1: la lista empieza en 0.
 Battle battle = new Battle(player.Army, waves[1]);
+view.ShowMessage("Combate contra la oleada 2");
+
+while (!battle.IsOver)
+{
+    BattleEvent battleEvent = battle.NextTurn();
+    view.ShowTurn(battle, battleEvent);
+}
+
+view.ShowResult(battle);
+
+*/
+
+ConsoleView view = new ConsoleView();
+List<Army> waves = new WaveData().CreateWaves();
+
+Player player = new Player();
+//new Unidad especifica creada y Star
+player.Army.TryAdd(new Warrior (1));
+player.Army.TryAdd(new Archer(1));
+
+// waves[0] es la oleada 1: la lista empieza en 0.
+Battle battle = new Battle(player.Army, waves[0]);
 view.ShowMessage("Combate contra la oleada 2");
 
 while (!battle.IsOver)
