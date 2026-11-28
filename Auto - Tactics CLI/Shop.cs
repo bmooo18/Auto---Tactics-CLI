@@ -49,7 +49,6 @@ public class Shop
         if (!player.TrySpend(offer.Cost))
         {
             return false;
-
         }
 
         // Solo ahora cambia el estado del juego
